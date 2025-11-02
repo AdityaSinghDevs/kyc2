@@ -271,3 +271,10 @@ Specify your license in this file or in `pyproject.toml` metadata.
 ---
 
 Happy verifying!
+
+
+1. installed tesseract from github
+2. added .env with path
+3. Updated ocr_extractor.py
+4. Updated configs.py with block for tesseract 
+5. pip install pytesseract Pillow opencv-python numpy //removed pip uninstall easyocr torch torchvision -y

@@ -1,11 +1,11 @@
 # defaults.yaml
 # Default configuration for KYC verification service
-# Optimized for European/US ID cards
+# Optimized for European/US ID cards with PaddleOCR
 
 project:
   name: "kyc-verification-service"
   version: "1.0.0"
-  description: "KYC verification with face matching and OCR"
+  description: "KYC verification with face matching and PaddleOCR"
   log_level: "INFO"
 
 server:
@@ -35,12 +35,17 @@ models:
     model_name: "buffalo_l"  # buffalo_l (accurate) or buffalo_s (faster)
     similarity_threshold: 0.4  # 0.3=lenient, 0.4=balanced, 0.5=strict
   
-  # EasyOCR Text Extraction
+  # PaddleOCR Text Extraction (UPDATED)
   ocr:
-    name: "easyocr"
-    languages: ["en", "de", "es", "pt"]  # English, German, Spanish, Portuguese
+    name: "paddleocr"
+    languages: ["en", "de", "es", "pt", "fr"]  # English, German, Spanish, Portuguese, French
     confidence_threshold: 0.3
     gpu: false  # Set true if GPU available
+    # PaddleOCR-specific settings
+    detection_threshold: 0.2  # Lower = more sensitive (better for watermarks)
+    recognition_batch_size: 6
+    use_angle_classification: true  # Auto-rotate text
+    use_space_char: true  # Preserve spaces in text
 
 # File upload settings
 upload:
@@ -77,3 +82,18 @@ processing:
   async_enabled: true  # Use background tasks for heavy operations
   max_concurrent_requests: 10
   timeout_seconds: 30
+
+# Verification settings
+verification:
+  # Face matching
+  similarity_threshold: 0.4  # 0.3=lenient, 0.4=balanced, 0.5=strict
+  
+  # OCR
+  require_mrz_validation: false  # Set true for passports only
+  min_ocr_confidence: 0.3
+  
+  # Critical fields required for approval
+  required_fields:
+    - "full_name"
+    - "document_number"
+    - "date_of_birth"

@@ -3,6 +3,7 @@
 """
 Configuration management for KYC service.
 Simple, efficient, production-ready.
+Updated for PaddleOCR integration.
 """
 
 import yaml
@@ -51,6 +52,12 @@ class EnvironmentSettings(BaseSettings):
     # Models
     USE_GPU: bool = Field(default=False, description="Use GPU for model inference")
     
+    # PaddleOCR Settings (NEW)
+    PADDLEOCR_LANG: Optional[str] = Field(
+        default=None,
+        description="Primary PaddleOCR language: en, es, german, french, portuguese"
+    )
+    
     # Storage (if using S3)
     S3_BUCKET: Optional[str] = Field(default=None)
     AWS_ACCESS_KEY_ID: Optional[str] = Field(default=None)
@@ -82,6 +89,7 @@ class Config:
         self._config = self._merge_configs()
         
         logger.info(f"Configuration loaded for environment: {self.env.ENV}")
+        logger.info(f"OCR Engine: PaddleOCR (GPU: {self.env.USE_GPU})")
     
     def _merge_configs(self) -> Dict[str, Any]:
         """Merge YAML defaults with environment variables."""
@@ -100,6 +108,24 @@ class Config:
         if self.env.S3_BUCKET:
             merged["storage"]["s3_bucket"] = self.env.S3_BUCKET
         
+        # Override PaddleOCR language if specified
+        if self.env.PADDLEOCR_LANG:
+            if "models" not in merged:
+                merged["models"] = {}
+            if "ocr" not in merged["models"]:
+                merged["models"]["ocr"] = {}
+            
+            # Convert language code
+            lang_map = {
+                "en": "en",
+                "es": "es",
+                "de": "german",
+                "pt": "portuguese",
+                "fr": "french"
+            }
+            primary_lang = lang_map.get(self.env.PADDLEOCR_LANG[:2], "en")
+            merged["models"]["ocr"]["languages"] = [primary_lang]
+        
         # Add computed values
         merged["project"]["env"] = self.env.ENV
         merged["api"] = {
@@ -116,7 +142,7 @@ class Config:
         Safely access nested config values.
         
         Example:
-            config.get("models", "face_detection", "url")
+            config.get("models", "ocr", "languages")
             config.get("server", "port", default=8000)
         """
         value = self._config
