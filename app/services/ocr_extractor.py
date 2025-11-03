@@ -247,7 +247,7 @@ class PaddleOCRExtractor:
             self.ocr = PaddleOCR(
                 use_angle_cls=True,  # Auto-detect text orientation
                 lang=primary_lang,
-                use_gpu=use_gpu,
+                # use_gpu=use_gpu,
                 show_log=False,
                 use_space_char=True,  # Preserve spaces
                 det_db_thresh=0.2,  # Lower = more sensitive (better for watermarks)
