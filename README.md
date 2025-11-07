@@ -142,7 +142,7 @@ python -m uvicorn api.api:app --host 0.0.0.0 --port 8000 --reload
 
 **2. Start Node.js Proxy Server (Port 3001)**
 ```bash
-cd client/kyc_verify/kyc_verify/backend-example
+cd kyc\services\proxy
 npm install  # First time only
 npm start
 ```
@@ -155,6 +155,9 @@ python -m http.server 3000
 
 **4. Open Demo**
 Navigate to: **http://localhost:3000/**
+
+**4. For Docse**
+Navigate to: **http://localhost:8000/api/v1/docs**
 
 The demo will:
 - ✅ Capture ID document (front/back)

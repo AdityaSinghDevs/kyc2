@@ -8,6 +8,8 @@ Usage:
 
 import sys
 from pathlib import Path
+import logging
+logging.basicConfig(level=logging.DEBUG)
 
 print("\n🚀 Quick PaddleOCR Test\n")
 
